@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 from mlfromscratch.utils import train_test_split, standardize, accuracy_score
-from mlfromscratch.utils import mean_squared_error, calculate_variance, Plot
+from mlfromscratch.utils import mean_squared_error, calculate_variance, Plot, print_feature_importances
 from mlfromscratch.supervised_learning import RegressionTree
 
 def main():
@@ -34,6 +34,7 @@ def main():
     mse = mean_squared_error(y_test, y_pred)
 
     print ("Mean Squared Error:", mse)
+    print_feature_importances(model, feature_names=["time"])
 
     # Plot the results
     # Plot the results

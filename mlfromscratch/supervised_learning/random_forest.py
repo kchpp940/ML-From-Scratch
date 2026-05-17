@@ -10,9 +10,10 @@ from mlfromscratch.unsupervised_learning import PCA
 from mlfromscratch.supervised_learning import ClassificationTree
 from mlfromscratch.utils.misc import bar_widgets
 from mlfromscratch.utils import Plot
+from mlfromscratch.supervised_learning.tree_base import TreeModelMixin
 
 
-class RandomForest():
+class RandomForest(TreeModelMixin):
     """Random Forest classifier. Uses a collection of classification trees that
     trains on random subsets of the data using a random subsets of the features.
 
@@ -38,6 +39,7 @@ class RandomForest():
         self.min_gain = min_gain            # Minimum information gain req. to continue
         self.max_depth = max_depth          # Maximum depth for tree
         self.progressbar = progressbar.ProgressBar(widgets=bar_widgets)
+        self.n_features = None
 
         # Initialize decision trees
         self.trees = []
@@ -50,6 +52,7 @@ class RandomForest():
 
     def fit(self, X, y):
         n_features = np.shape(X)[1]
+        self.n_features = n_features
         # If max_features have not been defined => select it as
         # sqrt(n_features)
         if not self.max_features:
@@ -85,3 +88,33 @@ class RandomForest():
             # Select the most common class prediction
             y_pred.append(np.bincount(sample_predictions.astype('int')).argmax())
         return y_pred
+
+    def _check_fitted(self):
+        """Check if the random forest has been fitted."""
+        if self.n_features is None:
+            raise AttributeError("Model has not been fitted yet. Call 'fit' first.")
+
+    def _get_unnormalized_importance(self):
+        """Compute unnormalized feature importances by averaging across all trees.
+
+        Each tree's importance is first normalized, then averaged across trees.
+        This prevents the number of trees from artificially scaling importance values.
+        """
+        importances = np.zeros(self.n_features)
+        n_trees = len(self.trees)
+        if n_trees == 0:
+            return importances
+
+        for tree in self.trees:
+            if not hasattr(tree, 'feature_indices'):
+                continue
+            idx = tree.feature_indices
+            tree_imp = tree._get_unnormalized_importance()
+            tree_total = tree_imp.sum()
+            if tree_total > 0:
+                tree_imp = tree_imp / tree_total
+            for local_i, orig_i in enumerate(idx):
+                importances[orig_i] += tree_imp[local_i]
+
+        importances /= n_trees
+        return importances

@@ -1,13 +1,9 @@
 
 from __future__ import division, print_function
 import numpy as np
-import cvxopt
 from mlfromscratch.utils import train_test_split, normalize, accuracy_score
 from mlfromscratch.utils.kernels import *
 from mlfromscratch.utils import Plot
-
-# Hide cvxopt output
-cvxopt.solvers.options['show_progress'] = False
 
 class SupportVectorMachine(object):
     """The Support Vector Machine classifier.
@@ -39,6 +35,9 @@ class SupportVectorMachine(object):
         self.intercept = None
 
     def fit(self, X, y):
+        import cvxopt
+        # Hide cvxopt output
+        cvxopt.solvers.options['show_progress'] = False
 
         n_samples, n_features = np.shape(X)
 

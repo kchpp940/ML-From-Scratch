@@ -3,6 +3,7 @@ import numpy as np
 
 from mlfromscratch.utils import divide_on_feature, train_test_split, standardize, mean_squared_error
 from mlfromscratch.utils import calculate_entropy, accuracy_score, calculate_variance
+from mlfromscratch.supervised_learning.tree_base import TreeModelMixin
 
 class DecisionNode():
     """Class that represents a decision node or leaf in the decision tree
@@ -20,18 +21,23 @@ class DecisionNode():
         Next decision node for samples where features value met the threshold.
     false_branch: DecisionNode
         Next decision node for samples where features value did not meet the threshold.
+    impurity_reduction: float
+        The sample-weighted reduction in impurity achieved by this split.
+        Calculated as: impurity_gain * n_samples_at_node / total_n_samples
     """
     def __init__(self, feature_i=None, threshold=None,
-                 value=None, true_branch=None, false_branch=None):
+                 value=None, true_branch=None, false_branch=None,
+                 impurity_reduction=0.0):
         self.feature_i = feature_i          # Index for the feature that is tested
         self.threshold = threshold          # Threshold value for feature
         self.value = value                  # Value if the node is a leaf in the tree
         self.true_branch = true_branch      # 'Left' subtree
         self.false_branch = false_branch    # 'Right' subtree
+        self.impurity_reduction = impurity_reduction  # Sample-weighted impurity reduction
 
 
 # Super class of RegressionTree and ClassificationTree
-class DecisionTree(object):
+class DecisionTree(TreeModelMixin):
     """Super class of RegressionTree and ClassificationTree.
 
     Parameters:
@@ -62,12 +68,38 @@ class DecisionTree(object):
         self.one_dim = None
         # If Gradient Boost
         self.loss = loss
+        # Number of features, set during fit
+        self.n_features = None
+        # Total number of samples in training data, set during fit
+        self.n_samples = None
 
     def fit(self, X, y, loss=None):
         """ Build decision tree """
         self.one_dim = len(np.shape(y)) == 1
+        self.n_features = np.shape(X)[1]
+        self.n_samples = np.shape(X)[0]
         self.root = self._build_tree(X, y)
         self.loss=None
+
+    def _check_fitted(self):
+        """Check if the decision tree has been fitted."""
+        if self.n_features is None or self.root is None:
+            raise AttributeError("Model has not been fitted yet. Call 'fit' first.")
+
+    def _get_unnormalized_importance(self):
+        """Compute unnormalized feature importances by traversing tree nodes."""
+        importances = np.zeros(self.n_features)
+
+        def _accumulate(node):
+            if node is None or node.value is not None:
+                return
+            if node.feature_i is not None:
+                importances[node.feature_i] += node.impurity_reduction
+            _accumulate(node.true_branch)
+            _accumulate(node.false_branch)
+
+        _accumulate(self.root)
+        return importances
 
     def _build_tree(self, X, y, current_depth=0):
         """ Recursive method which builds out the decision tree and splits X and respective y
@@ -122,11 +154,17 @@ class DecisionTree(object):
                                 }
 
         if largest_impurity > self.min_impurity:
+            # Weight impurity reduction by node sample count / total sample count
+            # This prevents deep, small-sample splits from dominating importance
+            n_node_samples = n_samples
+            weighted_impurity = largest_impurity * (n_node_samples / self.n_samples)
+
             # Build subtrees for the right and left branches
             true_branch = self._build_tree(best_sets["leftX"], best_sets["lefty"], current_depth + 1)
             false_branch = self._build_tree(best_sets["rightX"], best_sets["righty"], current_depth + 1)
             return DecisionNode(feature_i=best_criteria["feature_i"], threshold=best_criteria[
-                                "threshold"], true_branch=true_branch, false_branch=false_branch)
+                                "threshold"], true_branch=true_branch, false_branch=false_branch,
+                                impurity_reduction=weighted_impurity)
 
         # We're at leaf => determine value
         leaf_value = self._leaf_value_calculation(y)

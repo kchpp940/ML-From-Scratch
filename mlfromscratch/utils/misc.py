@@ -14,6 +14,43 @@ bar_widgets = [
     ' ', progressbar.ETA()
 ]
 
+
+def print_feature_importances(model, feature_names=None, top_k=None, precision=4):
+    """Print feature importances in a consistent, formatted way.
+
+    This is the unified formatting function used across all tree-based model examples.
+
+    Args:
+        model: Tree-based model with feature_importances_ property
+        feature_names: Optional list of feature names for display
+        top_k: Optional integer, print only top K most important features
+        precision: Number of decimal places for importance values
+
+    Returns:
+        None (prints to stdout)
+    """
+    importances = model.feature_importances_
+    n_features = len(importances)
+
+    if feature_names is None:
+        feature_names = [f"Feature {i}" for i in range(n_features)]
+
+    indices = np.argsort(importances)[::-1]
+
+    if top_k is not None:
+        indices = indices[:top_k]
+
+    print("\nFeature Importances:")
+    print("-" * 40)
+    for i, idx in enumerate(indices):
+        name = feature_names[idx]
+        imp = importances[idx]
+        bar = "=" * int(imp * 40)
+        print(f"{i+1:2d}. {name:<15s} {imp:.{precision}f}  {bar}")
+    print("-" * 40)
+    print(f"Total: {importances.sum():.{precision}f}")
+
+
 class Plot():
     def __init__(self): 
         self.cmap = plt.get_cmap('viridis')

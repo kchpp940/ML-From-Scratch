@@ -8,6 +8,7 @@ from mlfromscratch.supervised_learning import XGBoostRegressionTree
 from mlfromscratch.deep_learning.activation_functions import Sigmoid
 from mlfromscratch.utils.misc import bar_widgets
 from mlfromscratch.utils import Plot
+from mlfromscratch.supervised_learning.tree_base import BoostingTreeMixin
 
 
 class LogisticLoss():
@@ -32,7 +33,7 @@ class LogisticLoss():
         return p * (1 - p)
 
 
-class XGBoost(object):
+class XGBoost(BoostingTreeMixin):
     """The XGBoost classifier.
 
     Reference: http://xgboost.readthedocs.io/en/latest/model.html
@@ -58,6 +59,7 @@ class XGBoost(object):
         self.min_samples_split = min_samples_split  # The minimum n of sampels to justify split
         self.min_impurity = min_impurity              # Minimum variance reduction to continue
         self.max_depth = max_depth                  # Maximum depth for tree
+        self.n_features = None
 
         self.bar = progressbar.ProgressBar(widgets=bar_widgets)
         
@@ -77,6 +79,7 @@ class XGBoost(object):
 
     def fit(self, X, y):
         y = to_categorical(y)
+        self.n_features = np.shape(X)[1]
 
         y_pred = np.zeros(np.shape(y))
         for i in self.bar(range(self.n_estimators)):

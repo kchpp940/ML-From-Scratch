@@ -8,9 +8,10 @@ from mlfromscratch.utils import mean_squared_error, accuracy_score
 from mlfromscratch.deep_learning.loss_functions import SquareLoss, CrossEntropy
 from mlfromscratch.supervised_learning.decision_tree import RegressionTree
 from mlfromscratch.utils.misc import bar_widgets
+from mlfromscratch.supervised_learning.tree_base import BoostingTreeMixin
 
 
-class GradientBoosting(object):
+class GradientBoosting(BoostingTreeMixin):
     """Super class of GradientBoostingClassifier and GradientBoostinRegressor. 
     Uses a collection of regression trees that trains on predicting the gradient
     of the loss function. 
@@ -40,7 +41,8 @@ class GradientBoosting(object):
         self.max_depth = max_depth
         self.regression = regression
         self.bar = progressbar.ProgressBar(widgets=bar_widgets)
-        
+        self.n_features = None
+
         # Square loss for regression
         # Log loss for classification
         self.loss = SquareLoss()
@@ -58,6 +60,7 @@ class GradientBoosting(object):
 
 
     def fit(self, X, y):
+        self.n_features = np.shape(X)[1]
         y_pred = np.full(np.shape(y), np.mean(y, axis=0))
         for i in self.bar(range(self.n_estimators)):
             gradient = self.loss.gradient(y, y_pred)
@@ -81,6 +84,8 @@ class GradientBoosting(object):
             # Set label to the value that maximizes probability
             y_pred = np.argmax(y_pred, axis=1)
         return y_pred
+
+
 
 
 class GradientBoostingRegressor(GradientBoosting):
