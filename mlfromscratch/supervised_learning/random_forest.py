@@ -89,32 +89,16 @@ class RandomForest(TreeModelMixin):
             y_pred.append(np.bincount(sample_predictions.astype('int')).argmax())
         return y_pred
 
-    def _check_fitted(self):
-        """Check if the random forest has been fitted."""
+    def _get_unnormalized_importance(self):
+        """Compute unnormalized feature importances by aggregating from all trees."""
         if self.n_features is None:
             raise AttributeError("Model has not been fitted yet. Call 'fit' first.")
-
-    def _get_unnormalized_importance(self):
-        """Compute unnormalized feature importances by averaging across all trees.
-
-        Each tree's importance is first normalized, then averaged across trees.
-        This prevents the number of trees from artificially scaling importance values.
-        """
         importances = np.zeros(self.n_features)
-        n_trees = len(self.trees)
-        if n_trees == 0:
-            return importances
-
         for tree in self.trees:
             if not hasattr(tree, 'feature_indices'):
                 continue
             idx = tree.feature_indices
             tree_imp = tree._get_unnormalized_importance()
-            tree_total = tree_imp.sum()
-            if tree_total > 0:
-                tree_imp = tree_imp / tree_total
             for local_i, orig_i in enumerate(idx):
                 importances[orig_i] += tree_imp[local_i]
-
-        importances /= n_trees
         return importances

@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 from sklearn.datasets import make_regression
 
 from mlfromscratch.utils import train_test_split, polynomial_features
-from mlfromscratch.utils import mean_squared_error, Plot
+from mlfromscratch.utils import mean_squared_error, Plot, print_training_history_summary
 from mlfromscratch.supervised_learning import LinearRegression
 
 def main():
@@ -19,18 +19,18 @@ def main():
 
     model.fit(X_train, y_train)
     
-    # Training error plot
-    n = len(model.training_errors)
-    training, = plt.plot(range(n), model.training_errors, label="Training Error")
-    plt.legend(handles=[training])
-    plt.title("Error Plot")
-    plt.ylabel('Mean Squared Error')
-    plt.xlabel('Iterations')
-    plt.show()
+    # ==========================================
+    # 展示训练历史数据（统一入口）
+    # ==========================================
+    print_training_history_summary(model, title="Linear Regression Training History")
+    
+    # 使用内置 plot 方法绘制训练曲线
+    print("\nDrawing training curve...")
+    model.history.plot(keys=['loss'])
 
     y_pred = model.predict(X_test)
     mse = mean_squared_error(y_test, y_pred)
-    print ("Mean squared error: %s" % (mse))
+    print ("\nMean squared error: %s" % (mse))
 
     y_pred_line = model.predict(X)
 

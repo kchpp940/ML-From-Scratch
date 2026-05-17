@@ -22,8 +22,7 @@ class DecisionNode():
     false_branch: DecisionNode
         Next decision node for samples where features value did not meet the threshold.
     impurity_reduction: float
-        The sample-weighted reduction in impurity achieved by this split.
-        Calculated as: impurity_gain * n_samples_at_node / total_n_samples
+        The reduction in impurity achieved by this split.
     """
     def __init__(self, feature_i=None, threshold=None,
                  value=None, true_branch=None, false_branch=None,
@@ -33,7 +32,7 @@ class DecisionNode():
         self.value = value                  # Value if the node is a leaf in the tree
         self.true_branch = true_branch      # 'Left' subtree
         self.false_branch = false_branch    # 'Right' subtree
-        self.impurity_reduction = impurity_reduction  # Sample-weighted impurity reduction
+        self.impurity_reduction = impurity_reduction  # Impurity reduction from this split
 
 
 # Super class of RegressionTree and ClassificationTree
@@ -70,24 +69,18 @@ class DecisionTree(TreeModelMixin):
         self.loss = loss
         # Number of features, set during fit
         self.n_features = None
-        # Total number of samples in training data, set during fit
-        self.n_samples = None
 
     def fit(self, X, y, loss=None):
         """ Build decision tree """
         self.one_dim = len(np.shape(y)) == 1
         self.n_features = np.shape(X)[1]
-        self.n_samples = np.shape(X)[0]
         self.root = self._build_tree(X, y)
         self.loss=None
 
-    def _check_fitted(self):
-        """Check if the decision tree has been fitted."""
-        if self.n_features is None or self.root is None:
-            raise AttributeError("Model has not been fitted yet. Call 'fit' first.")
-
     def _get_unnormalized_importance(self):
         """Compute unnormalized feature importances by traversing tree nodes."""
+        if self.n_features is None:
+            raise AttributeError("Model has not been fitted yet. Call 'fit' first.")
         importances = np.zeros(self.n_features)
 
         def _accumulate(node):
@@ -154,17 +147,12 @@ class DecisionTree(TreeModelMixin):
                                 }
 
         if largest_impurity > self.min_impurity:
-            # Weight impurity reduction by node sample count / total sample count
-            # This prevents deep, small-sample splits from dominating importance
-            n_node_samples = n_samples
-            weighted_impurity = largest_impurity * (n_node_samples / self.n_samples)
-
             # Build subtrees for the right and left branches
             true_branch = self._build_tree(best_sets["leftX"], best_sets["lefty"], current_depth + 1)
             false_branch = self._build_tree(best_sets["rightX"], best_sets["righty"], current_depth + 1)
             return DecisionNode(feature_i=best_criteria["feature_i"], threshold=best_criteria[
                                 "threshold"], true_branch=true_branch, false_branch=false_branch,
-                                impurity_reduction=weighted_impurity)
+                                impurity_reduction=largest_impurity)
 
         # We're at leaf => determine value
         leaf_value = self._leaf_value_calculation(y)

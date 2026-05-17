@@ -6,7 +6,7 @@ import numpy as np
 
 # Import helper functions
 from mlfromscratch.deep_learning import NeuralNetwork
-from mlfromscratch.utils import train_test_split, to_categorical, normalize, Plot
+from mlfromscratch.utils import train_test_split, to_categorical, normalize, Plot, print_training_history_summary
 from mlfromscratch.utils import get_random_subsets, shuffle_data, accuracy_score
 from mlfromscratch.deep_learning.optimizers import StochasticGradientDescent, Adam, RMSprop, Adagrad, Adadelta
 from mlfromscratch.deep_learning.loss_functions import CrossEntropy
@@ -16,7 +16,7 @@ from mlfromscratch.deep_learning.layers import Dense, Dropout, Activation
 
 def main():
 
-    optimizer = Adam()
+    optimizer = Adam(learning_rate=0.001)
 
     #-----
     # MLP
@@ -55,20 +55,19 @@ def main():
     print ()
     clf.summary(name="MLP")
     
-    train_err, val_err = clf.fit(X_train, y_train, n_epochs=50, batch_size=256)
+    train_err, val_err = clf.fit(X_train, y_train, n_epochs=10, batch_size=256)
     
-    # Training and validation error plot
-    n = len(train_err)
-    training, = plt.plot(range(n), train_err, label="Training Error")
-    validation, = plt.plot(range(n), val_err, label="Validation Error")
-    plt.legend(handles=[training, validation])
-    plt.title("Error Plot")
-    plt.ylabel('Error')
-    plt.xlabel('Iterations')
-    plt.show()
+    # ==========================================
+    # 展示训练历史数据（统一入口）
+    # ==========================================
+    print_training_history_summary(clf, title="Neural Network (MLP) Training History")
+    
+    # 绘制训练和验证损失/准确率曲线
+    print("\nDrawing training curves...")
+    clf.history.plot(keys=['loss', 'val_loss', 'accuracy', 'val_accuracy'])
 
     _, accuracy = clf.test_on_batch(X_test, y_test)
-    print ("Accuracy:", accuracy)
+    print ("\nTest Accuracy:", accuracy)
 
     # Reduce dimension to 2D using PCA and plot the results
     y_pred = np.argmax(clf.predict(X_test), axis=1)

@@ -4,7 +4,7 @@ from sklearn import datasets
 import matplotlib.pyplot as plt
 import progressbar
 from mlfromscratch.utils import train_test_split, standardize, to_categorical, normalize
-from mlfromscratch.utils import mean_squared_error, accuracy_score, Plot, print_feature_importances
+from mlfromscratch.utils import mean_squared_error, accuracy_score, Plot
 from mlfromscratch.supervised_learning import XGBoost
 
 def main():
@@ -14,7 +14,6 @@ def main():
     data = datasets.load_iris()
     X = data.data
     y = data.target
-    feature_names = data.feature_names
 
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.4, seed=2)  
 
@@ -25,7 +24,7 @@ def main():
     accuracy = accuracy_score(y_test, y_pred)
 
     print ("Accuracy:", accuracy)
-    print_feature_importances(clf, feature_names=feature_names)
+    print ("Feature importances:", clf.feature_importances_)
 
     Plot().plot_in_2d(X_test, y_pred, 
         title="XGBoost", 
