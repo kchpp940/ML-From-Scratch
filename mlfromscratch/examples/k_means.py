@@ -4,6 +4,7 @@ import numpy as np
 
 from mlfromscratch.unsupervised_learning import KMeans
 from mlfromscratch.utils import Plot
+from mlfromscratch.evaluation import evaluate, print_evaluation_results
 
 
 def main():
@@ -13,6 +14,10 @@ def main():
     # Cluster the data using K-Means
     clf = KMeans(k=3)
     y_pred = clf.predict(X)
+
+    # Evaluate clustering
+    results = evaluate(X=X, labels=y_pred, task_type='clustering')
+    print_evaluation_results(results, title="K-Means Clustering Results")
 
     # Project the data onto the 2 primary principal components
     p = Plot()

@@ -5,7 +5,8 @@ import pandas as pd
 # Import helper functions
 from mlfromscratch.supervised_learning import PolynomialRidgeRegression
 from mlfromscratch.utils import k_fold_cross_validation_sets, normalize, Plot
-from mlfromscratch.utils import train_test_split, polynomial_features, mean_squared_error
+from mlfromscratch.utils import train_test_split, polynomial_features
+from mlfromscratch.evaluation import evaluate, mean_squared_error, print_evaluation_results
 
 
 def main():
@@ -59,8 +60,10 @@ def main():
     model.fit(X_train, y_train)
 
     y_pred = model.predict(X_test)
-    mse = mean_squared_error(y_test, y_pred)
-    print ("Mean squared error: %s (given by reg. factor: %s)" % (mse, reg_factor))
+    results = evaluate(y_test, y_pred, task_type='regression')
+    print_evaluation_results(results, title="Polynomial Ridge Regression Results")
+    print ("(given by reg. factor: %s)" % (reg_factor))
+    mse = results['mse']
 
     y_pred_line = model.predict(X)
 

@@ -3,8 +3,9 @@ import numpy as np
 from sklearn import datasets
 
 # Import helper functions
-from mlfromscratch.utils import train_test_split, normalize, accuracy_score, Plot
+from mlfromscratch.utils import train_test_split, normalize, Plot
 from mlfromscratch.utils.kernels import *
+from mlfromscratch.evaluation import evaluate, print_evaluation_results
 from mlfromscratch.supervised_learning import SupportVectorMachine
 
 def main():
@@ -19,9 +20,9 @@ def main():
     clf.fit(X_train, y_train)
     y_pred = clf.predict(X_test)
 
-    accuracy = accuracy_score(y_test, y_pred)
-
-    print ("Accuracy:", accuracy)
+    results = evaluate(y_test, y_pred, task_type='classification')
+    print_evaluation_results(results, title="Support Vector Machine Results")
+    accuracy = results['accuracy']
 
     # Reduce dimension to two using PCA and plot the results
     Plot().plot_in_2d(X_test, y_pred, title="Support Vector Machine", accuracy=accuracy)

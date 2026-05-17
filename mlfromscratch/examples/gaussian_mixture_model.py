@@ -8,6 +8,7 @@ import numpy as np
 
 from mlfromscratch.unsupervised_learning import GaussianMixtureModel
 from mlfromscratch.utils import Plot
+from mlfromscratch.evaluation import evaluate, print_evaluation_results
 
 
 def main():
@@ -17,6 +18,10 @@ def main():
     # Cluster the data
     clf = GaussianMixtureModel(k=3)
     y_pred = clf.predict(X)
+
+    # Evaluate clustering
+    results = evaluate(X=X, labels=y_pred, task_type='clustering')
+    print_evaluation_results(results, title="GMM Clustering Results")
 
     p = Plot()
     p.plot_in_2d(X, y_pred, title="GMM Clustering")

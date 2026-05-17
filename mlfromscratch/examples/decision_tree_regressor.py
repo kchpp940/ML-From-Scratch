@@ -3,8 +3,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from mlfromscratch.utils import train_test_split, standardize, accuracy_score
-from mlfromscratch.utils import mean_squared_error, calculate_variance, Plot
+from mlfromscratch.utils import train_test_split, standardize, calculate_variance, Plot
+from mlfromscratch.evaluation import evaluate, print_evaluation_results
 from mlfromscratch.supervised_learning import RegressionTree
 
 def main():
@@ -31,9 +31,9 @@ def main():
     # Color map
     cmap = plt.get_cmap('viridis')
 
-    mse = mean_squared_error(y_test, y_pred)
-
-    print ("Mean Squared Error:", mse)
+    results = evaluate(y_test, y_pred, task_type='regression')
+    print_evaluation_results(results, title="Regression Tree Results")
+    mse = results['mse']
 
     # Plot the results
     # Plot the results

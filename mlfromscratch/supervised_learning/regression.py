@@ -1,7 +1,7 @@
 from __future__ import print_function, division
 import numpy as np
 import math
-from mlfromscratch.utils import normalize, polynomial_features, HistoryMixin
+from mlfromscratch.utils import normalize, polynomial_features
 
 class l1_regularization():
     """ Regularization for Lasso Regression """
@@ -41,7 +41,7 @@ class l1_l2_regularization():
         l2_contr = (1 - self.l1_ratio) * w
         return self.alpha * (l1_contr + l2_contr) 
 
-class Regression(HistoryMixin):
+class Regression(object):
     """ Base regression model. Models the relationship between a scalar dependent variable y and the independent 
     variables X. 
     Parameters:
@@ -65,7 +65,6 @@ class Regression(HistoryMixin):
         X = np.insert(X, 0, 1, axis=1)
         self.training_errors = []
         self.initialize_weights(n_features=X.shape[1])
-        self._reset_history()
 
         # Do gradient descent for n_iterations
         for i in range(self.n_iterations):
@@ -77,11 +76,6 @@ class Regression(HistoryMixin):
             grad_w = -(y - y_pred).dot(X) + self.regularization.grad(self.w)
             # Update the weights
             self.w -= self.learning_rate * grad_w
-            # Record training history
-            self._record_epoch(
-                loss=mse,
-                learning_rate=self.learning_rate
-            )
 
     def predict(self, X):
         # Insert constant ones for bias weights

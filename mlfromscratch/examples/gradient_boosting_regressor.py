@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import progressbar
 
 from mlfromscratch.utils import train_test_split, standardize, to_categorical
-from mlfromscratch.utils import mean_squared_error, accuracy_score, Plot, print_training_history_summary
+from mlfromscratch.utils import mean_squared_error, accuracy_score, Plot
 from mlfromscratch.utils.loss_functions import SquareLoss
 from mlfromscratch.utils.misc import bar_widgets
 from mlfromscratch.supervised_learning import GradientBoostingRegressor
@@ -26,19 +26,9 @@ def main():
 
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.5)
 
-    model = GradientBoostingRegressor(n_estimators=100, learning_rate=0.5)
+    model = GradientBoostingRegressor()
     model.fit(X_train, y_train)
     y_pred = model.predict(X_test)
-
-    # ==========================================
-    # 展示训练历史数据（统一入口）
-    # ==========================================
-    print_training_history_summary(model, title="Gradient Boosting Regressor Training History")
-    
-    # 绘制训练曲线
-    print("\nDrawing training curve...")
-    model.history.plot(keys=['loss'])
-    # ==========================================
 
     y_pred_line = model.predict(X)
 
@@ -47,7 +37,7 @@ def main():
 
     mse = mean_squared_error(y_test, y_pred)
 
-    print ("\nMean Squared Error:", mse)
+    print ("Mean Squared Error:", mse)
 
     # Plot the results
     m1 = plt.scatter(366 * X_train[:, 1], y_train, color=cmap(0.9), s=10)

@@ -3,11 +3,11 @@ import numpy as np
 import math
 from sklearn import datasets
 
-from mlfromscratch.utils import train_test_split, to_categorical, normalize, accuracy_score, Plot, HistoryMixin
+from mlfromscratch.utils import train_test_split, to_categorical, normalize, accuracy_score, Plot
 from mlfromscratch.deep_learning.activation_functions import Sigmoid, Softmax
 from mlfromscratch.deep_learning.loss_functions import CrossEntropy
 
-class MultilayerPerceptron(HistoryMixin):
+class MultilayerPerceptron():
     """Multilayer Perceptron classifier. A fully-connected neural network with one hidden layer.
     Unrolled to display the whole forward and backward pass.
 
@@ -43,9 +43,9 @@ class MultilayerPerceptron(HistoryMixin):
     def fit(self, X, y):
 
         self._initialize_weights(X, y)
-        self._reset_history()
 
         for i in range(self.n_iterations):
+
             # ..............
             #  Forward Pass
             # ..............
@@ -78,19 +78,6 @@ class MultilayerPerceptron(HistoryMixin):
             self.v0 -= self.learning_rate * grad_v0
             self.W  -= self.learning_rate * grad_w
             self.w0 -= self.learning_rate * grad_w0
-            
-            # Calculate metrics
-            loss_val = np.mean(self.loss.loss(y, y_pred))
-            y_pred_labels = np.argmax(y_pred, axis=1)
-            y_true_labels = np.argmax(y, axis=1)
-            accuracy = accuracy_score(y_true_labels, y_pred_labels)
-            
-            # Record training history
-            self._record_epoch(
-                loss=loss_val,
-                accuracy=accuracy,
-                learning_rate=self.learning_rate
-            )
 
     # Use the trained model to predict labels of X
     def predict(self, X):

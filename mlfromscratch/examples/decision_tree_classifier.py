@@ -6,8 +6,8 @@ import sys
 import os
 
 # Import helper functions
-from mlfromscratch.utils import train_test_split, standardize, accuracy_score
-from mlfromscratch.utils import mean_squared_error, calculate_variance, Plot
+from mlfromscratch.utils import train_test_split, standardize, calculate_variance, Plot
+from mlfromscratch.evaluation import evaluate, print_evaluation_results
 from mlfromscratch.supervised_learning import ClassificationTree
 
 def main():
@@ -24,9 +24,9 @@ def main():
     clf.fit(X_train, y_train)
     y_pred = clf.predict(X_test)
 
-    accuracy = accuracy_score(y_test, y_pred)
-
-    print ("Accuracy:", accuracy)
+    results = evaluate(y_test, y_pred, task_type='classification')
+    print_evaluation_results(results, title="Classification Tree Results")
+    accuracy = results['accuracy']
     print ("Feature importances:", clf.feature_importances_)
 
     Plot().plot_in_2d(X_test, y_pred, 

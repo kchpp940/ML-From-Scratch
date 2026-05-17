@@ -3,7 +3,7 @@ import numpy as np
 import progressbar
 
 # Import helper functions
-from mlfromscratch.utils import train_test_split, standardize, to_categorical, HistoryMixin
+from mlfromscratch.utils import train_test_split, standardize, to_categorical
 from mlfromscratch.utils import mean_squared_error, accuracy_score
 from mlfromscratch.deep_learning.loss_functions import SquareLoss, CrossEntropy
 from mlfromscratch.supervised_learning.decision_tree import RegressionTree
@@ -11,7 +11,7 @@ from mlfromscratch.utils.misc import bar_widgets
 from mlfromscratch.supervised_learning.tree_base import BoostingTreeMixin
 
 
-class GradientBoosting(BoostingTreeMixin, HistoryMixin):
+class GradientBoosting(BoostingTreeMixin):
     """Super class of GradientBoostingClassifier and GradientBoostinRegressor. 
     Uses a collection of regression trees that trains on predicting the gradient
     of the loss function. 
@@ -40,6 +40,7 @@ class GradientBoosting(BoostingTreeMixin, HistoryMixin):
         self.min_impurity = min_impurity
         self.max_depth = max_depth
         self.regression = regression
+        self.bar = progressbar.ProgressBar(widgets=bar_widgets)
         self.n_features = None
 
         # Square loss for regression
@@ -61,30 +62,12 @@ class GradientBoosting(BoostingTreeMixin, HistoryMixin):
     def fit(self, X, y):
         self.n_features = np.shape(X)[1]
         y_pred = np.full(np.shape(y), np.mean(y, axis=0))
-        self._reset_history()
-        bar = progressbar.ProgressBar(widgets=bar_widgets)
-        for i in bar(range(self.n_estimators)):
+        for i in self.bar(range(self.n_estimators)):
             gradient = self.loss.gradient(y, y_pred)
             self.trees[i].fit(X, gradient)
             update = self.trees[i].predict(X)
             # Update y prediction
             y_pred -= np.multiply(self.learning_rate, update)
-            
-            # Calculate metrics
-            loss_val = np.mean(self.loss.loss(y, y_pred))
-            metrics = {
-                'loss': loss_val,
-                'learning_rate': self.learning_rate
-            }
-            if not self.regression:
-                # For classification, compute accuracy
-                y_pred_labels = np.argmax(y_pred, axis=1) if len(y_pred.shape) > 1 else np.round(y_pred)
-                y_true_labels = np.argmax(y, axis=1) if len(y.shape) > 1 else y
-                accuracy = accuracy_score(y_true_labels, y_pred_labels)
-                metrics['accuracy'] = accuracy
-            
-            # Record training history
-            self._record_epoch(**metrics)
 
 
     def predict(self, X):

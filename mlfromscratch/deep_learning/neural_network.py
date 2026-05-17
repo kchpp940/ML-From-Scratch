@@ -2,11 +2,11 @@ from __future__ import print_function, division
 from terminaltables import AsciiTable
 import numpy as np
 import progressbar
-from mlfromscratch.utils import batch_iterator, HistoryMixin
+from mlfromscratch.utils import batch_iterator
 from mlfromscratch.utils.misc import bar_widgets
 
 
-class NeuralNetwork(HistoryMixin):
+class NeuralNetwork():
     """Neural Network. Deep Learning base model.
 
     Parameters:
@@ -24,6 +24,7 @@ class NeuralNetwork(HistoryMixin):
         self.layers = []
         self.errors = {"training": [], "validation": []}
         self.loss_function = loss()
+        self.progressbar = progressbar.ProgressBar(widgets=bar_widgets)
 
         self.val_set = None
         if validation_data:
@@ -71,35 +72,18 @@ class NeuralNetwork(HistoryMixin):
 
     def fit(self, X, y, n_epochs, batch_size):
         """ Trains the model for a fixed number of epochs """
-        self._reset_history()
-        progressbar_ = progressbar.ProgressBar(widgets=bar_widgets)
-        for _ in progressbar_(range(n_epochs)):
+        for _ in self.progressbar(range(n_epochs)):
+            
             batch_error = []
-            batch_acc = []
             for X_batch, y_batch in batch_iterator(X, y, batch_size=batch_size):
-                loss, acc = self.train_on_batch(X_batch, y_batch)
+                loss, _ = self.train_on_batch(X_batch, y_batch)
                 batch_error.append(loss)
-                batch_acc.append(acc)
 
-            train_loss = np.mean(batch_error)
-            train_acc = np.mean(batch_acc)
-            self.errors["training"].append(train_loss)
-
-            metrics = {
-                'loss': train_loss,
-                'accuracy': train_acc
-            }
-            if hasattr(self.optimizer, 'learning_rate'):
-                metrics['learning_rate'] = self.optimizer.learning_rate
+            self.errors["training"].append(np.mean(batch_error))
 
             if self.val_set is not None:
-                val_loss, val_acc = self.test_on_batch(self.val_set["X"], self.val_set["y"])
+                val_loss, _ = self.test_on_batch(self.val_set["X"], self.val_set["y"])
                 self.errors["validation"].append(val_loss)
-                metrics['val_loss'] = val_loss
-                metrics['val_accuracy'] = val_acc
-
-            # Record training history
-            self._record_epoch(**metrics)
 
         return self.errors["training"], self.errors["validation"]
 

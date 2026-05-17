@@ -3,8 +3,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 from sklearn import datasets
 
-from mlfromscratch.utils import train_test_split, normalize, accuracy_score
+from mlfromscratch.utils import train_test_split, normalize
 from mlfromscratch.utils import euclidean_distance, Plot
+from mlfromscratch.evaluation import evaluate, print_evaluation_results
 from mlfromscratch.supervised_learning import KNN
 
 def main():
@@ -16,9 +17,9 @@ def main():
     clf = KNN(k=5)
     y_pred = clf.predict(X_test, X_train, y_train)
     
-    accuracy = accuracy_score(y_test, y_pred)
-
-    print ("Accuracy:", accuracy)
+    results = evaluate(y_test, y_pred, task_type='classification')
+    print_evaluation_results(results, title="K Nearest Neighbors Results")
+    accuracy = results['accuracy']
 
     # Reduce dimensions to 2d using pca and plot the results
     Plot().plot_in_2d(X_test, y_pred, title="K Nearest Neighbors", accuracy=accuracy, legend_labels=data.target_names)
